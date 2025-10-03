@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!--
+============================================
+File: dashboard.html
+Location: member/dashboard.html
+Purpose: Member Dashboard - Profile & Overview
+============================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Dashboard - GYM Management</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/member.css">
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <p>Loading...</p>
+    </div>
+  </div>
+
+  <div class="member-layout">
+    
+    <!-- Header -->
+    <header class="member-header">
+      <div class="member-header-left">
+        <div class="member-logo">💪</div>
+        <div class="member-title-section">
+          <h1>Member Dashboard</h1>
+          <p class="member-subtitle">Welcome back, <span id="memberNameHeader">Member</span>!</p>
+        </div>
+      </div>
+      <div class="member-header-right">
+        <a href="receipts.html" class="btn btn-secondary btn-sm">
+          📄 View Receipts
+        </a>
+        <button class="btn btn-danger btn-sm" id="logoutBtn">
+          🚪 Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Alert Container -->
+    <div id="alertContainer"></div>
+
+    <!-- Profile Card -->
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatar">M</div>
+        <div class="profile-info">
+          <h2 id="memberName">Member Name</h2>
+          <p class="profile-email" id="memberEmail">member@gym.com</p>
+          <span class="badge badge-success" id="memberStatus">Active</span>
+        </div>
+      </div>
+
+      <div class="profile-details">
+        <div class="detail-item">
+          <span class="detail-label">Phone Number</span>
+          <span class="detail-value" id="memberPhone">-</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Joining Date</span>
+          <span class="detail-value" id="memberJoiningDate">-</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Current Package</span>
+          <span class="detail-value" id="memberPackage">-</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Package Amount</span>
+          <span class="detail-value" id="memberAmount">-</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Mini -->
+    <div class="stats-mini">
+      <div class="stat-mini-card">
+        <div class="stat-mini-value" id="totalBills">0</div>
+        <div class="stat-mini-label">Total Bills</div>
+      </div>
+      <div class="stat-mini-card">
+        <div class="stat-mini-value" id="paidBills">0</div>
+        <div class="stat-mini-label">Paid Bills</div>
+      </div>
+      <div class="stat-mini-card">
+        <div class="stat-mini-value" id="pendingBills">0</div>
+        <div class="stat-mini-label">Pending Bills</div>
+      </div>
+      <div class="stat-mini-card">
+        <div class="stat-mini-value" id="totalPaid">₹0</div>
+        <div class="stat-mini-label">Total Paid</div>
+      </div>
+    </div>
+
+    <!-- Recent Receipts -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Recent Receipts</h3>
+        <a href="receipts.html" class="btn btn-sm btn-secondary">View All</a>
+      </div>
+      <div class="card-body">
+        <div id="recentReceiptsContainer">
+          <div style="text-align: center; padding: 2rem;">
+            <div class="spinner" style="margin: 0 auto;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="card mt-4">
+      <div class="card-header">
+        <h3 class="card-title">Notifications</h3>
+      </div>
+      <div class="card-body">
+        <div id="notificationsContainer">
+          <div style="text-align: center; padding: 2rem;">
+            <div class="spinner" style="margin: 0 auto;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <!-- Firebase Config -->
+  <script src="../js/firebase-config.js"></script>
+  
+  <!-- Logger -->
+  <script src="../js/logger.js"></script>
+
+  <!-- Member JS -->
+  <script src="../js/member.js"></script>
+
+</body>
+</html>

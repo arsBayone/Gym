@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<!--
+============================================
+File: receipts.html
+Location: member/receipts.html
+Purpose: Member Receipts - View All Bills
+============================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Receipts - GYM Management</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/member.css">
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <p>Loading...</p>
+    </div>
+  </div>
+
+  <div class="member-layout">
+    
+    <!-- Header -->
+    <header class="member-header">
+      <div class="member-header-left">
+        <div class="member-logo">💪</div>
+        <div class="member-title-section">
+          <h1>My Receipts</h1>
+          <p class="member-subtitle">View and download your payment receipts</p>
+        </div>
+      </div>
+      <div class="member-header-right">
+        <a href="dashboard.html" class="btn btn-secondary btn-sm">
+          ← Back to Dashboard
+        </a>
+        <button class="btn btn-danger btn-sm" id="logoutBtn">
+          🚪 Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Alert Container -->
+    <div id="alertContainer"></div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <select class="form-control" id="statusFilter" onchange="filterReceipts()">
+        <option value="all">All Status</option>
+        <option value="paid">Paid</option>
+        <option value="pending">Pending</option>
+      </select>
+      
+      <select class="form-control" id="yearFilter" onchange="filterReceipts()">
+        <option value="all">All Years</option>
+      </select>
+      
+      <select class="form-control" id="monthFilter" onchange="filterReceipts()">
+        <option value="all">All Months</option>
+        <option value="0">January</option>
+        <option value="1">February</option>
+        <option value="2">March</option>
+        <option value="3">April</option>
+        <option value="4">May</option>
+        <option value="5">June</option>
+        <option value="6">July</option>
+        <option value="7">August</option>
+        <option value="8">September</option>
+        <option value="9">October</option>
+        <option value="10">November</option>
+        <option value="11">December</option>
+      </select>
+
+      <div style="flex: 1;"></div>
+      
+      <div style="color: var(--text-secondary); font-size: var(--font-size-sm);">
+        Showing <strong id="receiptCount">0</strong> receipts
+      </div>
+    </div>
+
+    <!-- Receipts Grid -->
+    <div id="receiptsContainer">
+      <div style="text-align: center; padding: 4rem;">
+        <div class="spinner" style="margin: 0 auto;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <!-- jsPDF for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Firebase Config -->
+  <script src="../js/firebase-config.js"></script>
+  
+  <!-- Logger -->
+  <script src="../js/logger.js"></script>
+
+  <!-- Member JS -->
+  <script src="../js/member.js"></script>
+
+  <!-- Receipts Page Script -->
+  <script>
+    let filteredReceipts = [];
+
+    /**
+     * Initialize receipts page
+     */
+    async function initializeReceiptsPage() {
+      // Wait for member data to load
+      const checkInterval = setInterval(() => {
+        if (memberBills && memberBills.length >= 0) {
+          clearInterval(checkInterval);
+          populateYearFilter();
+          filteredReceipts = [...memberBills];
+          displayAllReceipts();
+        }
+      }, 100);
+
+      // Timeout after 10 seconds
+      setTimeout(() => {
+        clearInterval(checkInterval);
+        if (!memberBills) {
+          showAlert('Error loading receipts. Please refresh the page.', 'danger');
+        }
+      }, 10000);
+    }
+
+    /**
+     * Populate year filter
+     */
+    function populateYearFilter() {
+      const yearFilter = document.getElementById('yearFilter');
+      const years = [...new Set(memberBills.map(b => b.year))].sort((a, b) => b - a);
+      
+      years.forEach(year => {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        yearFilter.appendChild(option);
+      });
+    }
+
+    /**
+     * Display all receipts
+     */
+    function displayAllReceipts() {
+      const container = document.getElementById('receiptsContainer');
+      const countEl = document.getElementById('receiptCount');
+      
+      if (!container) return;
+      
+      countEl.textContent = filteredReceipts.length;
+      
+      if (filteredReceipts.length === 0) {
+        container.innerHTML = `
+          <div class="card">
+            <div class="card-body">
+              <div class="empty-state">
+                <div class="empty-state-icon">💰</div>
+                <h3>No Receipts Found</h3>
+                <p>Try adjusting your filters or check back later</p>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = `
+        <div class="receipts-grid">
+          ${filteredReceipts.map(bill => createReceiptCard(bill)).join('')}
+        </div>
+      `;
+    }
+
+    /**
+     * Filter receipts
+     */
+    function filterReceipts() {
+      const statusFilter = document.getElementById('statusFilter').value;
+      const yearFilter = document.getElementById('yearFilter').value;
+      const monthFilter = document.getElementById('monthFilter').value;
+      
+      filteredReceipts = memberBills.filter(bill => {
+        const matchesStatus = statusFilter === 'all' || bill.status === statusFilter;
+        const matchesYear = yearFilter === 'all' || bill.year === parseInt(yearFilter);
+        const matchesMonth = monthFilter === 'all' || bill.month === parseInt(monthFilter);
+        
+        return matchesStatus && matchesYear && matchesMonth;
+      });
+      
+      displayAllReceipts();
+    }
+
+    /**
+     * Create receipt card (reuse from member.js)
+     */
+    function createReceiptCard(bill) {
+      return `
+        <div class="receipt-card">
+          <div class="receipt-header">
+            <span class="receipt-id">#${bill.id.substring(0, 8).toUpperCase()}</span>
+            <span class="badge badge-${bill.status === 'paid' ? 'success' : 'warning'}">
+              ${bill.status}
+            </span>
+          </div>
+          <div class="receipt-amount">${formatCurrency(bill.amount)}</div>
+          <div class="receipt-period">${getMonthName(bill.month)} ${bill.year}</div>
+          <div class="receipt-details">
+            <div class="receipt-detail-row">
+              <span>Created</span>
+              <span>${formatDate(bill.createdAt)}</span>
+            </div>
+            ${bill.paidDate ? `
+              <div class="receipt-detail-row">
+                <span>Paid On</span>
+                <span>${formatDate(bill.paidDate)}</span>
+              </div>
+            ` : `
+              <div class="receipt-detail-row">
+                <span>Status</span>
+                <span style="color: var(--warning);">Payment Pending</span>
+              </div>
+            `}
+          </div>
+          <div class="receipt-footer">
+            <button class="btn btn-sm btn-primary" onclick="downloadReceipt('${bill.id}')">
+              📄 Download PDF
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Initialize receipts page after member data loads
+    setTimeout(() => {
+      initializeReceiptsPage();
+    }, 1000);
+
+    // Make functions globally available
+    window.filterReceipts = filterReceipts;
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+# ===========================================
+# File: .gitignore
+# Location: Root Directory
+# Purpose: Git ignore configuration
+# ===========================================
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# Environment variables
+.env
+.env.local
+
+# Node modules
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Build files
+dist/
+build/
+
+# Temporary files
+*.tmp
+temp/

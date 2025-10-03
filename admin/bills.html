@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<!--
+============================================
+File: bills.html
+Location: admin/bills.html
+Purpose: Billing Management & Receipt Generation
+============================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Billing Management - GYM Management</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <p>Loading...</p>
+    </div>
+  </div>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div class="sidebar-overlay"></div>
+
+  <div class="admin-layout">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      
+      <!-- Sidebar Header -->
+      <div class="sidebar-header">
+        <div class="sidebar-logo">💪</div>
+        <div>
+          <div class="sidebar-title">GYM Manager</div>
+          <div class="sidebar-subtitle">Admin Panel</div>
+        </div>
+      </div>
+
+      <!-- Sidebar Navigation -->
+      <nav class="sidebar-nav">
+        
+        <div class="nav-section">
+          <div class="nav-section-title">Main</div>
+          <a href="dashboard.html" class="nav-item">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="members.html" class="nav-item">
+            <span class="nav-icon">👥</span>
+            <span>Members</span>
+          </a>
+          <a href="bills.html" class="nav-item active">
+            <span class="nav-icon">💰</span>
+            <span>Billing</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Other</div>
+          <a href="#" class="nav-item" onclick="alert('Coming soon!'); return false;">
+            <span class="nav-icon">🔔</span>
+            <span>Notifications</span>
+          </a>
+          <a href="#" class="nav-item" onclick="alert('Coming soon!'); return false;">
+            <span class="nav-icon">📈</span>
+            <span>Reports</span>
+          </a>
+        </div>
+
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-info">
+            <p class="user-name" id="userName">Admin User</p>
+            <p class="user-role" id="userEmail">admin@gym.com</p>
+          </div>
+        </div>
+        <button class="btn btn-danger w-full btn-sm" id="logoutBtn">
+          🚪 Logout
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+          <h1 class="page-title">Billing Management</h1>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-primary" onclick="openCreateBillModal()">
+            ➕ Create Bill
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="content-area">
+        
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Bills Table -->
+        <div class="card">
+          <div class="table-header">
+            <div class="table-header-left">
+              <h2>All Bills</h2>
+              <p class="text-secondary">Manage member bills and receipts</p>
+            </div>
+            <div class="table-header-right">
+              <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="searchInput"
+                  placeholder="Search bills..."
+                  onkeyup="searchBills()"
+                >
+              </div>
+              <select class="form-control" id="statusFilter" onchange="filterBills()" style="width: 150px;">
+                <option value="all">All Status</option>
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
+              </select>
+              <select class="form-control" id="monthFilter" onchange="filterBills()" style="width: 150px;">
+                <option value="all">All Months</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Member Name</th>
+                  <th>Amount</th>
+                  <th>Month/Year</th>
+                  <th>Status</th>
+                  <th>Created Date</th>
+                  <th>Paid Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="billsTableBody">
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 2rem;">
+                    <div class="spinner" style="margin: 0 auto;"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Create Bill Modal -->
+  <div class="modal-overlay" id="billModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Create New Bill</h3>
+        <button class="modal-close" onclick="closeBillModal()">×</button>
+      </div>
+      <form id="billForm">
+        <div class="modal-body">
+          
+          <div class="form-group">
+            <label class="form-label">Select Member *</label>
+            <select class="form-control" id="billMember" required onchange="updateBillAmount()">
+              <option value="">Choose a member...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Package</label>
+            <input type="text" class="form-control" id="billPackage" readonly>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Amount (₹) *</label>
+            <input type="number" class="form-control" id="billAmount" required min="0">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Month *</label>
+            <select class="form-control" id="billMonth" required>
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4">May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Year *</label>
+            <select class="form-control" id="billYear" required>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Status *</label>
+            <select class="form-control" id="billStatus" required>
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+            </select>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeBillModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBillBtn">Create Bill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <!-- jsPDF for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Firebase Config -->
+  <script src="../js/firebase-config.js"></script>
+  
+  <!-- Logger -->
+  <script src="../js/logger.js"></script>
+
+  <!-- Admin JS -->
+  <script src="../js/admin.js"></script>
+
+  <!-- Bills Management Script -->
+  <script src="../js/bills.js"></script>
+
+</body>
+</html>

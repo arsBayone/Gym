@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<!--
+============================================
+File: index.html
+Location: Root Directory (index.html)
+Purpose: Landing & Login Page
+============================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GYM Management System - Login</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Base Styles -->
+  <link rel="stylesheet" href="css/style.css">
+  
+  <style>
+    /* Landing Page Specific Styles */
+    .landing-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated background shapes */
+    .landing-container::before {
+      content: '';
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.1) 0%, transparent 70%);
+      border-radius: 50%;
+      top: -250px;
+      right: -250px;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .landing-container::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      bottom: -200px;
+      left: -200px;
+      animation: float 8s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(20px); }
+    }
+
+    .login-box {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 3rem 2.5rem;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: var(--shadow-xl);
+      border: 1px solid var(--border-color);
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      background: var(--gradient-primary);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 2.5rem;
+      box-shadow: var(--shadow-accent);
+    }
+
+    .login-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .login-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .login-form {
+      margin-top: 2rem;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+    }
+
+    .form-control-icon {
+      padding-left: 3rem;
+    }
+
+    .forgot-password {
+      text-align: right;
+      margin-top: 0.5rem;
+    }
+
+    .forgot-password a {
+      font-size: 0.875rem;
+      color: var(--accent-color);
+    }
+
+    .divider {
+      text-align: center;
+      margin: 2rem 0;
+      position: relative;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 100%;
+      height: 1px;
+      background: var(--border-color);
+    }
+
+    .divider span {
+      background: var(--card-bg);
+      padding: 0 1rem;
+      position: relative;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+
+    .demo-credentials {
+      background: rgba(249, 115, 22, 0.1);
+      border: 1px solid rgba(249, 115, 22, 0.2);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .demo-credentials-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--accent-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .demo-credentials p {
+      font-size: 0.813rem;
+      margin: 0.25rem 0;
+      color: var(--text-secondary);
+    }
+
+    /* Loading overlay */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .loading-content {
+      text-align: center;
+    }
+
+    .loading-content .spinner {
+      margin: 0 auto 1rem;
+    }
+
+    @media (max-width: 480px) {
+      .login-box {
+        padding: 2rem 1.5rem;
+      }
+
+      .login-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <p>Logging in...</p>
+    </div>
+  </div>
+
+  <!-- Landing Container -->
+  <div class="landing-container">
+    <div class="login-box">
+      
+      <!-- Header -->
+      <div class="login-header">
+        <div class="logo">💪</div>
+        <h1 class="login-title">Admin Portal</h1>
+        <p class="login-subtitle">Sign in to access admin dashboard</p>
+      </div>
+
+      <!-- Alert Container -->
+      <div id="alertContainer"></div>
+
+      <!-- Login Form -->
+      <form class="login-form" id="loginForm">
+        
+        <!-- Email Input -->
+        <div class="input-group">
+          <div class="form-group mb-0">
+            <label class="form-label">Email Address</label>
+            <div style="position: relative;">
+              <span class="input-icon">📧</span>
+              <input 
+                type="email" 
+                class="form-control form-control-icon" 
+                id="email" 
+                placeholder="admin@example.com"
+                required
+                autocomplete="email"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Password Input -->
+        <div class="input-group">
+          <div class="form-group mb-0">
+            <label class="form-label">Password</label>
+            <div style="position: relative;">
+              <span class="input-icon">🔒</span>
+              <input 
+                type="password" 
+                class="form-control form-control-icon" 
+                id="password" 
+                placeholder="••••••••"
+                required
+                autocomplete="current-password"
+              >
+            </div>
+          </div>
+          <div class="forgot-password">
+            <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary w-full btn-lg">
+          Sign In
+        </button>
+
+      </form>
+
+      <!-- Demo Credentials -->
+      <div class="demo-credentials">
+        <div class="demo-credentials-title">🎯 Admin Login</div>
+        <p><strong>Email:</strong> admin@example.com</p>
+        <p><strong>Password:</strong> Admin@123</p>
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+          <p style="margin: 0;"><strong>Are you a member?</strong></p>
+          <a href="member-login.html" class="btn btn-secondary btn-sm w-full" style="margin-top: 0.5rem;">
+            Member Login →
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <!-- Firebase Config -->
+  <script src="js/firebase-config.js"></script>
+  
+  <!-- Logger -->
+  <script src="js/logger.js"></script>
+
+  <!-- Login Script -->
+  <script>
+    // Show alert function
+    function showAlert(message, type = 'danger') {
+      const alertContainer = document.getElementById('alertContainer');
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type}`;
+      alert.innerHTML = `
+        <span>${type === 'danger' ? '⚠️' : '✅'}</span>
+        <span>${message}</span>
+      `;
+      alertContainer.innerHTML = '';
+      alertContainer.appendChild(alert);
+      
+      // Auto remove after 5 seconds
+      setTimeout(() => {
+        alert.remove();
+      }, 5000);
+    }
+
+    // Show/Hide loading
+    function setLoading(isLoading) {
+      const overlay = document.getElementById('loadingOverlay');
+      const submitBtn = document.querySelector('button[type="submit"]');
+      
+      if (isLoading) {
+        overlay.classList.add('active');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner spinner-sm"></span> Signing in...';
+      } else {
+        overlay.classList.remove('active');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Sign In';
+      }
+    }
+
+    // Check if user is already logged in
+    window.auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        // User is logged in, redirect based on role
+        try {
+          const userDoc = await window.collections.users.doc(user.uid).get();
+          
+          if (userDoc.exists) {
+            const userData = userDoc.data();
+            const role = userData.role;
+            
+            // Redirect based on role
+            if (role === 'admin') {
+              window.location.href = 'admin/dashboard.html';
+            } else if (role === 'member') {
+              window.location.href = 'member/dashboard.html';
+            } else {
+              console.error('Unknown user role:', role);
+              await window.auth.signOut();
+            }
+          } else {
+            console.error('User document not found in Firestore');
+            await window.auth.signOut();
+          }
+        } catch (error) {
+          console.error('Error checking user role:', error);
+        }
+      }
+    });
+
+    // Login form submission
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      
+      console.log('=== LOGIN ATTEMPT ===');
+      console.log('Email:', email);
+      console.log('Password:', password);
+      
+      // Basic validation
+      if (!email || !password) {
+        showAlert('Please enter both email and password');
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        // First, try normal sign in
+        let userCredential;
+        let isNewMember = false;
+        
+        console.log('Step 1: Trying normal Firebase Auth login...');
+        
+        try {
+          userCredential = await window.auth.signInWithEmailAndPassword(email, password);
+          console.log('✅ Normal login successful!');
+        } catch (loginError) {
+          console.log('❌ Normal login failed with code:', loginError.code);
+          console.log('Error message:', loginError.message);
+          
+          // If login fails with user-not-found or invalid-credentials, check if this is a new member
+          if (loginError.code === 'auth/user-not-found' || 
+              loginError.code === 'auth/invalid-login-credentials' ||
+              loginError.code === 'auth/invalid-credential') {
+            
+            console.log('Step 2: Checking if member exists in Firestore database...');
+            
+            // Check if member exists in members collection
+            const memberSnapshot = await window.collections.members
+              .where('email', '==', email)
+              .limit(1)
+              .get();
+            
+            console.log('Firestore query completed. Empty?', memberSnapshot.empty);
+            console.log('Number of docs found:', memberSnapshot.size);
+            
+            if (!memberSnapshot.empty) {
+              const memberData = memberSnapshot.docs[0].data();
+              const memberId = memberSnapshot.docs[0].id;
+              
+              console.log('✅ Member found in database!');
+              console.log('Member ID:', memberId);
+              console.log('Member name:', memberData.name);
+              console.log('Member email:', memberData.email);
+              console.log('Member tempPassword:', memberData.tempPassword);
+              console.log('Member isRegistered:', memberData.isRegistered);
+              console.log('Entered password:', password);
+              console.log('Passwords match?', memberData.tempPassword === password);
+              
+              // Check if password matches tempPassword
+              if (memberData.tempPassword && memberData.tempPassword === password) {
+                console.log('✅ Password matches! Creating Firebase Auth account...');
+                
+                try {
+                  // Check if user already exists but not linked
+                  let userId = memberData.userId;
+                  
+                  if (!userId) {
+                    // Create auth account for member
+                    console.log('Creating user with email:', email, 'password:', password);
+                    
+                    try {
+                      userCredential = await window.auth.createUserWithEmailAndPassword(email, password);
+                      userId = userCredential.user.uid;
+                      console.log('✅ Auth account created! UID:', userId);
+                    } catch (createAuthError) {
+                      if (createAuthError.code === 'auth/email-already-in-use') {
+                        console.log('⚠️ Email already exists in Auth. Trying to sign in...');
+                        // Email exists, try to sign in with the temp password
+                        userCredential = await window.auth.signInWithEmailAndPassword(email, password);
+                        userId = userCredential.user.uid;
+                        console.log('✅ Signed in with existing auth account. UID:', userId);
+                      } else {
+                        throw createAuthError;
+                      }
+                    }
+                    
+                    // Update member document with userId
+                    console.log('Updating member document...');
+                    await window.collections.members.doc(memberId).update({
+                      userId: userId,
+                      isRegistered: true
+                    });
+                    
+                    console.log('✅ Member document updated');
+                    
+                    // Create or update user document
+                    console.log('Creating/updating user document...');
+                    await window.collections.users.doc(userId).set({
+                      email: email,
+                      name: memberData.name,
+                      phone: memberData.phone,
+                      role: 'member',
+                      createdAt: window.timestamp()
+                    }, { merge: true }); // Use merge to avoid overwriting if exists
+                    
+                    console.log('✅ User document created/updated');
+                    
+                    isNewMember = true;
+                  } else {
+                    console.log('✅ User already linked, signing in normally...');
+                    userCredential = await window.auth.signInWithEmailAndPassword(email, password);
+                  }
+                  
+                } catch (createError) {
+                  console.error('❌ Error creating auth account:', createError);
+                  console.error('Error code:', createError.code);
+                  console.error('Error message:', createError.message);
+                  throw new Error('Error creating account: ' + createError.message);
+                }
+              } else {
+                console.log('❌ Password does NOT match!');
+                console.log('Expected:', memberData.tempPassword);
+                console.log('Got:', password);
+                throw new Error('Incorrect password. Please check the credentials provided by admin.');
+              }
+            } else {
+              console.log('❌ No member found with email:', email);
+              throw new Error('No account found with this email. Please contact administrator.');
+            }
+          } else {
+            console.log('❌ Different auth error:', loginError.code);
+            throw loginError;
+          }
+        }
+        
+        const user = userCredential.user;
+        console.log('Step 3: User logged in successfully. UID:', user.uid, 'Email:', user.email);
+        
+        // Get user role from Firestore
+        console.log('Step 4: Fetching user role from Firestore...');
+        const userDoc = await window.collections.users.doc(user.uid).get();
+        
+        if (!userDoc.exists) {
+          console.log('❌ User document not found in Firestore');
+          throw new Error('User profile not found. Please contact administrator.');
+        }
+
+        const userData = userDoc.data();
+        const role = userData.role;
+        
+        console.log('✅ User role:', role);
+
+        // Log the login
+        console.log('Step 5: Logging action...');
+        await Logger.loginSuccess(email);
+        
+        if (isNewMember) {
+          alert('✅ Account created successfully! Redirecting to your dashboard...');
+        }
+
+        console.log('Step 6: Redirecting based on role...');
+        // Redirect based on role
+        if (role === 'admin') {
+          console.log('Redirecting to admin dashboard...');
+          window.location.href = 'admin/dashboard.html';
+        } else if (role === 'member') {
+          console.log('Redirecting to member dashboard...');
+          window.location.href = 'member/dashboard.html';
+        } else {
+          console.log('❌ Invalid role:', role);
+          throw new Error('Invalid user role. Please contact administrator.');
+        }
+
+      } catch (error) {
+        console.error('=== LOGIN FAILED ===');
+        console.error('Error:', error);
+        console.error('Error code:', error.code);
+        console.error('Error message:', error.message);
+        setLoading(false);
+        
+        // User-friendly error messages
+        let errorMessage = 'Login failed. Please try again.';
+        
+        if (error.message && error.message.includes('Incorrect password')) {
+          errorMessage = error.message;
+        } else if (error.message && error.message.includes('No account found')) {
+          errorMessage = error.message;
+        } else if (error.message && error.message.includes('Error creating account')) {
+          errorMessage = error.message;
+        } else {
+          switch (error.code) {
+            case 'auth/wrong-password':
+              errorMessage = 'Incorrect password. Please try again.';
+              break;
+            case 'auth/invalid-email':
+              errorMessage = 'Invalid email format.';
+              break;
+            case 'auth/user-disabled':
+              errorMessage = 'This account has been disabled.';
+              break;
+            case 'auth/too-many-requests':
+              errorMessage = 'Too many failed attempts. Please try again later.';
+              break;
+            case 'auth/email-already-in-use':
+              errorMessage = 'This email is already registered. Please try logging in.';
+              break;
+            case 'auth/weak-password':
+              errorMessage = 'Password should be at least 6 characters.';
+              break;
+            default:
+              errorMessage = error.message || errorMessage;
+          }
+        }
+        
+        showAlert(errorMessage);
+      }
+    });
+
+    // Forgot password (placeholder)
+    document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      alert('Password reset functionality coming soon!\n\nFor demo purposes, use:\nAdmin: admin@gym.com / Admin@123\nMember: member@gym.com / Member@123');
+    });
+  </script>
+
+</body>
+</html>

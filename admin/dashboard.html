@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<!--
+============================================
+File: dashboard.html
+Location: admin/dashboard.html
+Purpose: Admin Dashboard - Main Overview
+============================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - GYM Management</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <p>Loading...</p>
+    </div>
+  </div>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div class="sidebar-overlay"></div>
+
+  <div class="admin-layout">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      
+      <!-- Sidebar Header -->
+      <div class="sidebar-header">
+        <div class="sidebar-logo">💪</div>
+        <div>
+          <div class="sidebar-title">GYM Manager</div>
+          <div class="sidebar-subtitle">Admin Panel</div>
+        </div>
+      </div>
+
+      <!-- Sidebar Navigation -->
+      <nav class="sidebar-nav">
+        
+        <div class="nav-section">
+          <div class="nav-section-title">Main</div>
+          <a href="dashboard.html" class="nav-item active">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="members.html" class="nav-item">
+            <span class="nav-icon">👥</span>
+            <span>Members</span>
+          </a>
+          <a href="bills.html" class="nav-item">
+            <span class="nav-icon">💰</span>
+            <span>Billing</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Other</div>
+          <a href="#" class="nav-item" onclick="alert('Coming soon!'); return false;">
+            <span class="nav-icon">🔔</span>
+            <span>Notifications</span>
+          </a>
+          <a href="#" class="nav-item" onclick="alert('Coming soon!'); return false;">
+            <span class="nav-icon">📈</span>
+            <span>Reports</span>
+          </a>
+        </div>
+
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-info">
+            <p class="user-name" id="userName">Admin User</p>
+            <p class="user-role" id="userEmail">admin@gym.com</p>
+          </div>
+        </div>
+        <button class="btn btn-danger w-full btn-sm" id="logoutBtn">
+          🚪 Logout
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+          <h1 class="page-title">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-secondary btn-sm" onclick="refreshDashboard()" title="Refresh">
+            🔄 Refresh
+          </button>
+          <div class="topbar-search">
+            <span class="search-icon">🔍</span>
+            <input 
+              type="text" 
+              class="search-input" 
+              placeholder="Search members, bills..."
+            >
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="content-area">
+        
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          
+          <!-- Total Members -->
+          <div class="stat-card">
+            <div class="stat-card-icon">👥</div>
+            <div class="stat-card-value" id="totalMembers">0</div>
+            <div class="stat-card-label">Active Members</div>
+          </div>
+
+          <!-- Total Revenue -->
+          <div class="stat-card">
+            <div class="stat-card-icon">💰</div>
+            <div class="stat-card-value" id="totalRevenue">₹0</div>
+            <div class="stat-card-label">Monthly Revenue</div>
+          </div>
+
+          <!-- Pending Payments -->
+          <div class="stat-card">
+            <div class="stat-card-icon">⏳</div>
+            <div class="stat-card-value" id="pendingPayments">0</div>
+            <div class="stat-card-label">Pending Payments</div>
+          </div>
+
+          <!-- New Members -->
+          <div class="stat-card">
+            <div class="stat-card-icon">✨</div>
+            <div class="stat-card-value" id="newMembers">0</div>
+            <div class="stat-card-label">New This Month</div>
+          </div>
+
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Quick Actions</h3>
+          </div>
+          <div class="card-body">
+            <div class="quick-actions">
+              <a href="members.html" class="btn btn-primary">
+                ➕ Add New Member
+              </a>
+              <a href="bills.html" class="btn btn-secondary">
+                💵 Create Bill
+              </a>
+              <button class="btn btn-secondary" onclick="alert('Coming soon!')">
+                🔔 Send Notification
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Members -->
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3 class="card-title">Recent Members</h3>
+            <a href="members.html" class="btn btn-sm btn-secondary">View All</a>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Package</th>
+                    <th>Joining Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentMembersTable">
+                  <tr>
+                    <td colspan="5" style="text-align: center; padding: 2rem;">
+                      <div class="spinner" style="margin: 0 auto;"></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Bills -->
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3 class="card-title">Recent Bills</h3>
+            <a href="bills.html" class="btn btn-sm btn-secondary">View All</a>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Member Name</th>
+                    <th>Amount</th>
+                    <th>Month</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="recentBillsTable">
+                  <tr>
+                    <td colspan="5" style="text-align: center; padding: 2rem;">
+                      <div class="spinner" style="margin: 0 auto;"></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <!-- Firebase Config -->
+  <script src="../js/firebase-config.js"></script>
+  
+  <!-- Logger -->
+  <script src="../js/logger.js"></script>
+
+  <!-- Admin JS -->
+  <script src="../js/admin.js"></script>
+
+  <!-- Dashboard Specific Script -->
+  <script>
+    // Load recent members for dashboard
+    async function loadRecentMembers() {
+      const tableBody = document.getElementById('recentMembersTable');
+      
+      try {
+        // Get last 5 members
+        const recentMembers = allMembers.slice(0, 5);
+        
+        if (recentMembers.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-state-icon">👥</div>
+                  <h3>No Members Yet</h3>
+                  <p>Add your first member to get started</p>
+                  <a href="members.html" class="btn btn-primary mt-3">Add Member</a>
+                </div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        
+        tableBody.innerHTML = recentMembers.map(member => `
+          <tr>
+            <td>${member.name}</td>
+            <td>${member.email}</td>
+            <td>${member.packageName || 'N/A'}</td>
+            <td>${formatDate(member.joiningDate)}</td>
+            <td>
+              <span class="badge badge-${member.status === 'active' ? 'success' : 'danger'}">
+                ${member.status || 'inactive'}
+              </span>
+            </td>
+          </tr>
+        `).join('');
+        
+      } catch (error) {
+        console.error('Error loading recent members:', error);
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center">Error loading members</td>
+          </tr>
+        `;
+      }
+    }
+
+    // Load recent bills for dashboard
+    async function loadRecentBills() {
+      const tableBody = document.getElementById('recentBillsTable');
+      
+      try {
+        // Get last 5 bills
+        const recentBills = allBills.slice(0, 5);
+        
+        if (recentBills.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-state-icon">💰</div>
+                  <h3>No Bills Yet</h3>
+                  <p>Create your first bill to get started</p>
+                  <a href="bills.html" class="btn btn-primary mt-3">Create Bill</a>
+                </div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        
+        tableBody.innerHTML = recentBills.map(bill => `
+          <tr>
+            <td>${bill.memberName}</td>
+            <td>${formatCurrency(bill.amount)}</td>
+            <td>${getMonthName(bill.month)} ${bill.year}</td>
+            <td>
+              <span class="badge badge-${bill.status === 'paid' ? 'success' : 'warning'}">
+                ${bill.status}
+              </span>
+            </td>
+            <td>${formatDate(bill.createdAt)}</td>
+          </tr>
+        `).join('');
+        
+      } catch (error) {
+        console.error('Error loading recent bills:', error);
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center">Error loading bills</td>
+          </tr>
+        `;
+      }
+    }
+
+    // Override loadDashboardData to also load tables
+    const originalLoadDashboardData = window.loadDashboardData || loadDashboardData;
+    window.loadDashboardData = async function() {
+      await originalLoadDashboardData();
+      await loadRecentMembers();
+      await loadRecentBills();
+    };
+  </script>
+
+</body>
+</html>
